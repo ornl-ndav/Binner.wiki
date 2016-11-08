@@ -1,0 +1,26 @@
+
+Gmesh Toolkit is written to specifically support a data file format that we chose to name after our star user. The data as intended should have multiple scans of a sample that will be studied together. The following describes all major components.
+
+ gmesht2b, gmeshb2t::
+   Through some testing with the very first 2GB sample dataset, we found that a major performance bottleneck has to do with ASCII to binary conversion (that is necessary to interface python and software written in C). The overhead is so dominating that more than 90% of I/O time is spent on that hidden process. After making that discovery, we now have implemented every module in gmesh toolkit assuming the input is binary formatted. gmesht2b is created to convert ASCII gmesh data to binary gmesh data. For convenience of interfacing with external programs and also for inspecting/debugging, gmeshb2t is created to convert gmesh binary data into the standard ASCII format.
+
+ gmeshorderv::
+   The input of gmesh ASCII data does not necessarily have vertices ordered as gmesh rebinner requires. This module is created to re-order vertices in all input data once and for all. The intended use case is where a user will repeated choose to rebin the same dataset with different combinations. In that case, reordering vertices is indeed a repeated overhead and can be precomputed off-line to save runtime overheads.
+
+ gmeshindex/gmeshquery::
+   Given the large number of disparate files that gmesh rebinner is intended to handle, an efficient way to search through hundreds of files for data that meets a query based on spatial bounds (and maybe slice_id and energy level, not implemented yet). gmeshindex is created to index hundreds of such files. gmeshquery is the counterpart to query the created index for efficient query. For 160 sample files, gmeshquery can return all output within 0.008 seconds (on outback). Doing a query and then send the binary files that are selected through a rotation (roughly 2GB of data) is recorded as < 3.5 seconds (on outback).
+
+ gmeshrebin2::
+   The same as its previous versions, the only change is this time the input is assumed to be binary. The output is still the same standard ASCII gmesh file. The reason is for ease to interface with external user program. If there is a need, gmeshrebin2's output can also be changed binary. Of course assuming the binary files will be stored, manipulated and possibly combined together for further analysis.
+
+ gmeshrebin3::
+   The same as gmeshrebin2. The only addition is a new mode to operate as a filter. The filter mode is invoked by: gmeshrebin3 -f ... . The output of gmeshrebin3 in non-filter mode is exactly the same as gmeshrebin2. The output of filter mode gmeshrebin3 is a compressed format and needs to be interpreted by a program called reduce. The output of reduce uses exactly the same format as gmeshrebin2. 
+
+ gmeshrot3::
+   Created to arbitrarily rotation any data about arbitrary 3D axis. Binary input and binary output.
+
+ gmeshmat::
+   Created to arbitrarily transform any data using a 3x3 matrix. Intended for free form rotation and UB transformations. Binary input and binary output.
+
+ seegmesh:: 
+   This module did not undergo any changes from before. It still takes ASCII as input. This is because seegmesh is only for single machine use, given the limited main memory, the mesh that seegmesh can handle is limited in size. For those data, input time is not a concern. Of course if needs arise, we can have a seegmesh that takes binary as input.
