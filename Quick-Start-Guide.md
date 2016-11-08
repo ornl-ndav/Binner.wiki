@@ -6,7 +6,7 @@ This is a quick guide on how to compile and run the rebinning software. This sys
   3. ''Configure'': See the [wiki:cmake cmake] page for configuration options.
   4. Do ```make``` and ```make install```
 
-The result of this process will place the executables into ```/path/to/install/area/binner/version_number/bin```. This path will need to be added to your {{{$PATH}}}. Running the rebinner requires having run the ''DGS'' data reduction first.
+The result of this process will place the executables into ```/path/to/install/area/binner/version_number/bin```. This path will need to be added to your ```$PATH```. Running the rebinner requires having run the ''DGS'' data reduction first.
 
 == Configuration Files ==
 
