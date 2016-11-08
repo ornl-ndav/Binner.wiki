@@ -3,7 +3,7 @@ First, let's make a copy all ASCII data under a working directory. A batch proce
 Except for rebinner itself, this step takes the longest amount of time in the whole pipeline. The binary files are all named *.inb (i.e. input-binary).
 
 ```
-[jhm@outback 800]$ ~/binner/script/gmesht2b.sh .
+[user@localhost 800]$ ~/binner/script/gmesht2b.sh .
 deleting all *.inb files ... done
 ./CNCS_800_bmesh0000.in --> ./CNCS_800_bmesh0000.inb: successful
 ./CNCS_800_bmesh0001.in --> ./CNCS_800_bmesh0001.inb: successful
@@ -30,13 +30,13 @@ deleting all *.inb files ... done
 Now, let's create an index file from all these files.
 
 ```
-[jhm@outback 800]$ gmeshindex *.inb > cncs_800.index
+[user@localhost 800]$ gmeshindex *.inb > cncs_800.index
 ```
 
 The content of cncs_800.index looks like the following. On each line, the fields are file name, number of pixels, xmin, xmax, ymin, ymax, zmin and zmax. Only listing the first 10 of the 160 files that are indexed.
 
 ```
-[jhm@outback 800]$ cat cncs_800.index | head -n 10
+[user@localhost 800]$ cat cncs_800.index | head -n 10
 /SNS/users/jhm/binner/tests/800/CNCS_800_bmesh0000.inb 32256 -1.461488e+00 -8.858569e-02 -3.543325e-01 3.543325e-01 -3.053443e-02 2.421656e+00
 /SNS/users/jhm/binner/tests/800/CNCS_800_bmesh0001.inb 32256 -1.458182e+00 -8.838440e-02 -3.535310e-01 3.535310e-01 -2.723511e-02 2.419408e+00
 /SNS/users/jhm/binner/tests/800/CNCS_800_bmesh0002.inb 32256 -1.454869e+00 -8.818266e-02 -3.527277e-01 3.527277e-01 -2.392829e-02 2.417156e+00
@@ -52,7 +52,7 @@ The content of cncs_800.index looks like the following. On each line, the fields
 Now you can run queries on the index file to tell which data to rebin based on spatial bounds. In the following, it is a case that narrows down from 160 to 47 files to rebin.
 
 ```
-[jhm@outback 800]$ gmeshquery -x -1.8e0 -1.3e0 < cncs_800.index | wc -l
+[user@localhost 800]$ gmeshquery -x -1.8e0 -1.3e0 < cncs_800.index | wc -l
 47
 ```
 
@@ -65,7 +65,7 @@ $ gmeshquery [-x xmin xmax] [-y ymin ymax] [-z zmin zmax]
 The output of gmeshquery is (showing only the first 5) the following. 
 
 ```
-[jhm@outback 800]$ gmeshquery -x -1.8e0 -1.3e0 < cncs_800.index | head -n 5
+[user@localhost 800]$ gmeshquery -x -1.8e0 -1.3e0 < cncs_800.index | head -n 5
 /SNS/users/jhm/binner/tests/800/CNCS_800_bmesh0000.inb 32256
 /SNS/users/jhm/binner/tests/800/CNCS_800_bmesh0001.inb 32256
 /SNS/users/jhm/binner/tests/800/CNCS_800_bmesh0002.inb 32256
@@ -76,7 +76,7 @@ The output of gmeshquery is (showing only the first 5) the following.
 The output shows the files that overlaps the requested bounds and how many pixels are in each file. Both fields would be useful, but if only the file name is needed, just do a cut.
 
 ```
-[jhm@outback 800]$ gmeshquery -x -1.8e0 -1.3e0 < cncs_800.index | cut -d" " -f1
+[user@localhost 800]$ gmeshquery -x -1.8e0 -1.3e0 < cncs_800.index | cut -d" " -f1
 /SNS/users/jhm/binner/tests/800/CNCS_800_bmesh0000.inb
 /SNS/users/jhm/binner/tests/800/CNCS_800_bmesh0001.inb
 /SNS/users/jhm/binner/tests/800/CNCS_800_bmesh0002.inb
@@ -90,7 +90,7 @@ The output shows the files that overlaps the requested bounds and how many pixel
 To send only the chosen files to rotator, just do:
 
 ```
-[jhm@outback 800]$ cat `gmeshquery -x -1.8e0 -1.3e0 < cncs_800.index | cut -d" " -f1` | gmeshrot3 0 1 0 -10 > output
+[user@localhost 800]$ cat `gmeshquery -x -1.8e0 -1.3e0 < cncs_800.index | cut -d" " -f1` | gmeshrot3 0 1 0 -10 > output
 ```
 
 gmeshrot3 has the following syntax:
@@ -102,7 +102,7 @@ $ gmeshrot3 axis_x axis_y axis_z angle
 As shown below, selecting these 47 files and rotating them takes around one second on outback. Rebinning still takes as long as before, but now the I/O bottleneck is largely resolved.
 
 ```
-[jhm@outback 800]$ time cat `gmeshquery -x -1.8e0 -1.3e0 < cncs_800.index | cut -d" " -f1` | gmeshrot3 0 1 0 -10 > /dev/null
+[user@localhost 800]$ time cat `gmeshquery -x -1.8e0 -1.3e0 < cncs_800.index | cut -d" " -f1` | gmeshrot3 0 1 0 -10 > /dev/null
 
 real	0m0.966s
 user	0m0.447s
