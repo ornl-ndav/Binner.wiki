@@ -3,7 +3,7 @@ The version in svn provides the following cmake options:
    cmake PATH-TO-BINNER-TREE -DNOGL=yes -DBINNER_INSTALL_DIR=PATH-TO-INSTALL
 
 A few sample commands:
-{{{
+```
 > pwd
 /home/huangj/binner/build
 > cmake ..       // this builds binner in default mode 
@@ -22,4 +22,4 @@ A few sample commands:
                  // these two commands do exactly the same thing
                  // change installation destination 
                  // and only build the none opengl part
-}}}
+```
